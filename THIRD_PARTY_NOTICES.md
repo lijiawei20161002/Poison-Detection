@@ -1,9 +1,12 @@
 # Third-party artifacts and release terms
 
-Review date: 2026-10-12. These notices apply to the cleaned code-only repository
-and optional source exports, not to the separately retained private research
-archive or unmodified hosted copies. The root MIT license applies to
-project-authored code and documentation in this release. It does not relicense upstream datasets, generated derivatives,
+Source review date: 2026-10-12. Paths and scope were updated for the December 2026
+reorganization; upstream rights were not re-reviewed. The original notice is
+preserved in `archive/legacy/THIRD_PARTY_NOTICES.md`. The local `archive/legacy/`
+contains the previous code-only working tree, not the separate private research
+backup mentioned in historical documents. Historical release checks do not
+certify the reorganized repository. The root MIT license applies to
+project-authored code and documentation. It does not relicense upstream datasets, generated derivatives,
 model parameters, installed packages, or the excluded baseline implementation.
 
 ## 1. Software
@@ -11,22 +14,23 @@ model parameters, installed packages, or the excluded baseline implementation.
 | Artifact | Source and terms | Treatment in this release |
 | --- | --- | --- |
 | Kronfluence | [Pomonam's implementation](https://github.com/pomonam/kronfluence), [Apache-2.0](https://github.com/pomonam/kronfluence/blob/main/LICENSE) | An external dependency, not vendored. Local numerical-stability wrappers call its API; they are project modifications, not an upstream release. |
-| PyTorch and Hugging Face libraries | [PyTorch](https://github.com/pytorch/pytorch/blob/main/LICENSE), [Transformers](https://github.com/huggingface/transformers/blob/main/LICENSE), [Datasets](https://github.com/huggingface/datasets/blob/main/LICENSE), [PEFT](https://github.com/huggingface/peft/blob/main/LICENSE) | Installed separately under their own terms. Requirements files identify dependencies; the primary experimental environment is pinned in `coling2027/requirements.txt`. No package source or binaries are bundled. |
+| PyTorch and Hugging Face libraries | [PyTorch](https://github.com/pytorch/pytorch/blob/main/LICENSE), [Transformers](https://github.com/huggingface/transformers/blob/main/LICENSE), [Datasets](https://github.com/huggingface/datasets/blob/main/LICENSE), [PEFT](https://github.com/huggingface/peft/blob/main/LICENSE) | Installed separately under their own terms. Active dependencies are declared in `pyproject.toml`; the historical primary environment is pinned in `archive/legacy/coling2027/requirements.txt`. No package source or binaries are bundled. |
 | Hidden Killer | [Qi et al., ACL 2021](https://aclanthology.org/2021.acl-long.37/), [author repository](https://github.com/thunlp/HiddenKiller) (currently identifies MIT) | The experiment references revision `a08e959e228327baa0c2906bf943e99a3c89961c`. Neither its code nor clean/SCPN data is bundled. The repository's MIT indication is not treated as a replacement for the underlying corpus terms. |
-| Released unigram Z-Score | [He et al., EMNLP 2023](https://aclanthology.org/2023.emnlp-main.60/), [author repository](https://github.com/xlhex/emnlp2023_z-defence), reference revision `4e28e2ac2d7b4d09bd5878860911015a42ca95f3` | No explicit upstream license was found in the checked repository. The direct translation is retained only in a **separate private archive**, under `coling2027/_restricted_zscore.py`. It is absent from this repository's files and sanitized history and has not been relicensed as MIT. |
+| Released unigram Z-Score | [He et al., EMNLP 2023](https://aclanthology.org/2023.emnlp-main.60/), [author repository](https://github.com/xlhex/emnlp2023_z-defence), reference revision `4e28e2ac2d7b4d09bd5878860911015a42ca95f3` | The original review found no explicit upstream license. Historical documents record the direct translation in a separate private backup as `coling2027/_restricted_zscore.py`; that backup is not present here. The implementation is absent from both the active tree and `archive/legacy/` and has not been relicensed as MIT. |
 | Other baselines | STRIP, ONION, the document-frequency token statistic, and TextGuard-inspired partitioning | Research implementations/adaptations in this project, with fidelity limitations stated in the protocol. Method citations do not assert that an implementation is the authors' official code. No external baseline repository is bundled. |
 
-Other packages named in `requirements.txt`, `setup.py`, and experimental
+Other packages named in `pyproject.toml` and archived experimental
 requirements are installed dependencies, not redistributed software. Their
 licenses continue to apply to those packages. Adding vendored source, a wheel,
 a container image, or a model checkpoint would require a separate release review
 and any required upstream notices.
 
-The public adapter for the released Z-Score raises an actionable error when its
-local implementation is absent. An explicit `--without-released-zscore` run is
-available with a new run tag. It does not reproduce the missing baseline or its
-removal arm, and does not replace any historical result. Do not reinstate the
-excluded translation without establishing the necessary permission.
+The archived adapter for the released Z-Score raises an error when its local
+implementation is absent; its historical runner accepts `--without-released-zscore`.
+The active sentiment runner omits that baseline by default and records the
+omission in its results. Neither path reproduces the missing baseline or its
+removal arm, or replaces a historical result. Do not reinstate the excluded
+translation without establishing the necessary permission.
 
 ## 2. Data
 

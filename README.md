@@ -1,89 +1,120 @@
-# Poison Detection Toolkit
+# Data & Learning Dynamics
 
-Research code for influence-based and prediction-shift detection of poisoned
-training examples. The primary matched study uses FLAN-T5-small for English
-IMDB and SST-2 sentiment classification; supplementary settings are documented
-separately. Detector outputs support review and do not establish malicious intent.
+*How training examples shape memorization, generalization, and behavioral dependencies.*
 
-## Public release
+This repository studies the relationship between training data and model behavior: what an example contributes, where its influence transfers, how examples act together, and whether these dependencies can be measured and changed reliably. Backdoors provide one controlled setting for studying these questions.
 
-The public artifact contains **code, documentation and aggregate statistics**.
-It includes no original or rewritten dataset records, model weights, prompt
-caches, per-example outputs, or unsanitized research history. The root [MIT license](LICENSE)
-applies to project-authored code and documentation; external artifacts retain
-their own terms. See [third-party notices](THIRD_PARTY_NOTICES.md).
+We are interested in individual memorization, capability learning, and backdoor dependence. These need not be mutually exclusive categories of examples. Memorizing long-tail knowledge can help generalization, and one example can contribute to both normal capabilities and backdoor associations. We do not assume a three-way classifier or equate an influence score with maliciousness.
 
-This repository is prepared for publication in place. Excluded research files
-are preserved in a separate private backup, and local Git history is filtered
-to remove them and the license-pending implementation. Verify the committed
-file set and **all local branches and remote-tracking refs** before publishing:
+## Four Fundamental Questions
 
-```bash
-python scripts/verify_repository.py
+Across these questions, we aim to measure how example-level and group-level effects evolve over training stages. Checkpoint comparisons, influence estimates, and matched interventions provide complementary measurements of that evolution.
+
+### Q1. How much of a training example's effect is specific to that example?
+
+Compare models trained with and without an example, measuring changes on the example itself, near duplicates, and independent test examples. Distinguish dependence on an individual example from transferable contributions, with legitimate long-tail examples as controls.
+
+- **Measurements:** changes in predictions on the example itself, effects on near duplicates, and effects on unseen examples.
+- **Controls:** ordinary examples, legitimate rare examples, independently mislabeled examples, and duplicates.
+- **Open question:** can self-influence approximate this dependence? High self-influence alone does not establish memorization or poisoning.
+
+### Q2. Along which factors does training influence transfer?
+
+Vary task semantics and surface form separately to examine whether an example's contribution follows task capabilities, answer formats, vocabulary, or a trigger condition. Backdoors can also generalize, so generalization alone does not identify what the model has learned.
+
+- **Measurements:** differences in influence across queries with the same meaning but different wording, and queries with different meanings but shared surface features.
+- **Controls:** labels, base-model NLL, length, output format, domain, and paraphrase quality.
+- **Open question:** can attribution of behavioral differences explain ordinary error correction, fitting mislabeled examples, and shared shortcuts? A paraphrase is not automatically a valid counterfactual.
+
+### Q3. How do examples reinforce, substitute for, or depend on one another?
+
+Compare reweighting, removal, and retraining for individual examples and groups. A small individual effect may reflect redundant support from other examples. Strong influence within a group may also arise from a legitimate semantic subgroup.
+
+- **Measurements:** individual effects, group effects, and departures from the sum of individual effects.
+- **Controls:** clean groups matched for size, labels, and difficulty, plus groups with different levels of duplication.
+- **Open question:** does jointly supported behavior depend on semantics or shortcuts? Dense clusters in an influence graph should not be labeled as poisoned without further evidence.
+
+### Q4. What actual changes can an influence estimate predict?
+
+Distinguish small reweighting, local continued optimization, and removal followed by retraining from the same base model. Compare classical influence functions, curvature approximations, training-trajectory attribution, and direct interventions without committing to CLUES or any single estimator.
+
+- **Measurements:** agreement between predicted and observed changes in direction, ranking, magnitude, and stability across seeds.
+- **Controls:** random interventions, matched removal counts and update budgets, clean utility, and performance across example groups.
+- **Open question:** when is a local approximation sufficient, and when does it fail? Backdoor attack success rate (ASR) and clean utility test downstream usefulness; attribution validity also requires direct evaluation.
+
+## Research Status
+
+These questions remain to be tested. The new protocol is not implemented, and no new experimental results establish that the three learning effects have been separated.
+
+The active tree retains basic scoring, data construction, response-only encoding, a historical baseline runner using a common comparison protocol, and an influence computation scaffold that needs validation. Previous methods, paper experiments, and original reports are archived in full. Aggregate measurements are unchanged. See the [reuse inventory](docs/REUSE.md) for component decisions and the [data inventory](docs/DATA.md) for actual availability.
+
+## Layout and Reusable Components
+
+```text
+data_learning_dynamics/
+  scoring.py             PD / NLL baselines, detection metrics, tie handling, thresholds
+  data.py                IMDB / SST-2 construction with pinned source revisions
+  causal.py              Padding-safe readout and response-only label masking
+  influence/analyzer.py  Optional Kronfluence scaffold; requires validation
+experiments/sentiment/   Historical classification baseline; separate output directory
+tests/                  Numerical, encoding, and data-construction regression checks
+docs/                   Reuse notes, data inventory, unchanged aggregate CSVs
+scripts/                Model-free scoring and archive-integrity checks
+archive/legacy/         Complete previous working tree with its internal layout intact
+archive/manifest.json   Source commit and SHA-256 hashes for all 109 original files
 ```
 
-`release_files.txt` is the reviewed file inventory. An optional source ZIP can
-still be produced with `scripts/build_release.py`; a separate repository is not
-required. [Release notes](docs/RELEASE.md) describe verification, history cleanup,
-privacy/content measures and reproduction limits. Local cleanup does not update
-an existing GitHub copy; publication of rewritten history is a separate step.
+## Quick Checks
 
-## Installation and a quick check
+The repository directory is `data-learning-dynamics`, and the Python package is `data_learning_dynamics`. Run these commands from the repository root. The base installation does not load models or require Kronfluence:
 
 ```bash
 python -m pip install -e .
+python scripts/smoke_scores.py
+python scripts/check_archive.py
 ```
 
-The core library uses PyTorch, Transformers and Kronfluence. The primary GPU
-experiment has its own pinned [requirements](coling2027/requirements.txt).
-A small scorer check needs no model or data download:
+Numerical and encoding regression tests use PyTorch and Transformers. Small models in the tests are randomly initialized; no weights or datasets are downloaded:
 
 ```bash
-python -m pip install numpy scipy scikit-learn
-python scripts/smoke_scores.py
-python -m unittest discover -s scripts -p 'test_*.py' -v
+python -m pip install -e '.[test]'
+python -m unittest discover -s tests -v
 ```
 
-## Experiments
+The retained classification runner provides PD / NLL and removal-and-retraining controls. **It does not implement the new research protocol above.**
 
-- [Data documentation](docs/DATA.md): sources, English/domain coverage, local
-  input format, exact primary counts and limits of historical reconstruction.
-- [Primary protocol](coling2027/README.md): split construction, training,
-  calibration, baselines and removal experiments.
-- [Primary aggregate results](coling2027/RESULTS.md) and
-  [removal follow-up](coling2027/removal_controls/RESULTS.md).
-- [Historical findings](rebuttal/FINDINGS.md): different checkpoints, mixed-source
-  pools and unsuccessful experiments; do not merge these with primary results.
+```bash
+python -m pip install -e '.[models]'
+python -m experiments.sentiment.run \
+  --dataset imdb --attack cf --n 1000 --rate 0.05 --seed 42 \
+  --revision 0fc9ddf78a1e988dac52e2dac162b0ede4fd74ab \
+  --remove PD_observed,base_label_NLL,random,oracle --budget 0.05
+```
 
-The direct translation of the upstream released unigram Z-Score is excluded
-pending clarification of its license. Local research code is preserved separately.
-The public scorer and PD runner remain available; an explicit
-`--without-released-zscore --tag codeonly` run omits that baseline and uses a
-separate output name. It is not a full reproduction of all historical comparisons.
-See [the runnable example and prerequisites](docs/DATA.md#obtaining-inputs-and-reproducing-experiments).
+This runner requires a CUDA GPU and fetches the model and IMDB as needed. Results, examples, and weights are written to `outputs/sentiment/` by default. New runs do not overwrite the archive. The unavailable released Z-Score implementation is explicitly omitted, so this does not reproduce every historical comparison. See the [baseline notes](experiments/sentiment/README.md) for SST-2 input paths and dependency limits.
 
-## Package layout
+See the [influence scaffold notes](data_learning_dynamics/influence/README.md) for its scope and unresolved issues. Initial mechanism experiments should establish agreement between estimates and interventions before expanding model and attack scale.
 
-- `poison_detection/`: loading, transformations, influence analysis, detection and metrics.
-- `coling2027/`: primary-study code and aggregate protocol/results documents.
-- `experiments/` and `rebuttal/`: historical experiment code; local data inputs are required.
-- `scripts/`: repository/history verification, optional export, aggregate audit and scorer check.
-- `docs/`: data, license-scope, privacy/content and submission documentation.
+## Data and Historical Evidence
 
-Original review text and generated attack examples may contain identifying or
-objectionable content. They are excluded from this repository. Local experiments
-can regenerate such material; the release does not certify those outputs for publication.
+This checkout contains four aggregate CSVs. It does not contain raw training text, rewritten text, per-example logits, influence matrices, checkpoints, or private research backups. Aggregate results can support checks of past conclusions and the design of controls, but cannot support new per-example attribution computations.
 
-## Responsible-research documentation
+- [Historical main experiments and removal results](archive/legacy/coling2027/RESULTS.md)
+- [Base NLL and confidence-based removal controls](archive/legacy/coling2027/removal_controls/RESULTS.md)
+- [Margin, budget, and GSM8K implementation audits](archive/legacy/coling2027/deep_audit/FINDINGS.md)
+- [Earlier IFE / PD reproduction attempts and failure records](archive/legacy/rebuttal/FINDINGS.md)
 
-The [Supplementary Artifact Release Statement](output/pdf/artifact_statement.pdf)
-provides Sections S1-S5 for licenses, privacy, objectionable content,
-documentation and data statistics. [Checklist entries](docs/CHECKLIST.md) apply
-only to this scoped repository accompanied by that statement. Upstream authorization
-gaps and missing historical provenance are disclosed, not silently resolved.
+These reports use different protocols. Historical IFE results, large-model results with a known attack target, and generative experiments with implementation issues do not establish the new research hypotheses.
 
-## Attribution
+## Methodological Background
 
-See [third-party notices](THIRD_PARTY_NOTICES.md) and the original method/data
-papers linked from the protocol. The associated manuscript remains anonymous
-for review. Do not invent a publication identifier or replace original creators' citations.
+The research questions guide the choice of estimator. These works offer complementary starting points and help define what a new contribution must establish:
+
+- [Influence functions](https://proceedings.mlr.press/v70/koh17a.html): local approximations to behavioral changes under training-example reweighting.
+- [Memorization and generalization](https://proceedings.neurips.cc/paper/2020/hash/1e14bfe2714193e7af5abc64ecbd6b46-Abstract.html): memorization of long-tail examples can help generalization.
+- [Influence Graph](https://arxiv.org/abs/2111.14309): influence between examples has already been used for backdoor detection.
+- [What question do influence functions answer?](https://arxiv.org/abs/2209.05364): distinctions between local estimates and removal followed by retraining.
+- [LLM generalization with influence functions](https://arxiv.org/abs/2308.03296): large-model attribution and EK-FAC approximations.
+- [CLUES](https://arxiv.org/abs/2507.03004): training utility measured against trusted reference data, providing a possible comparison.
+
+Project code uses the [MIT license](LICENSE). Terms for upstream data, models, and dependencies are documented in the [third-party notices](THIRD_PARTY_NOTICES.md). Historical release inventories and submission materials apply only to the archived version; this reorganization does not recertify their release claims.

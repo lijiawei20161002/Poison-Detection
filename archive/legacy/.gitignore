@@ -1,0 +1,81 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.Claude*
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Data and models
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.ckpt
+
+# Outputs
+outputs/
+influence_results/
+checkpoints/
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
+*.log
+
+# Environment
+.env
+.env.local
+set_api_key.sh
+
+# Re-downloadable, checksum-verified input for the GSM8K audit
+rebuttal/cache/gsm8k_train_audit.jsonl
+
+# Local research artifacts. Verify commits with scripts/verify_repository.py.
+# Ignore rules alone do not remove data from existing commits or the Git index.
+/data/
+/cache/
+/results/
+/experiments/results/
+/rebuttal/cache/
+/rebuttal/results/
+/coling2027/results/
+/coling2027/removal_controls/results/
+/coling2027/summary/
+**/external/
+**/_restricted_*.py
+*.jsonl
+*.jsonl.gz
+*.npy
+*.npz
+/tmp/
+/output/*
+!/output/pdf/
+/output/pdf/*
+!/output/pdf/artifact_statement.pdf

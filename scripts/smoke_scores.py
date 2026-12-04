@@ -5,8 +5,8 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coling2027"))
-from core import score_logits
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from data_learning_dynamics.scoring import score_logits
 
 
 def main():

@@ -1,125 +1,44 @@
-# Data documentation
+# Available Data and Construction Entry Points
 
-## Scope, language and population
+## Files Present in This Checkout
 
-The primary experiments concern **English movie-review sentiment classification**
-using IMDB and SST-2-derived Hidden Killer data, with negative/positive labels and
-a positive attack target. The historical supplementary experiments also include
-English instruction-formatted sentiment examples and **English grade-school
-mathematical word problems (GSM8K)**. Multilingual coverage of a base model does
-not imply that this study evaluates those languages.
+This working tree contains code and aggregate statistics. No raw corpora, generated paraphrases, per-example predictions, influence matrices, model weights, or external data checkouts were found during reorganization. Private backups mentioned in historical documents have not been copied or recovered.
 
-Linguistic interventions include constant-token prefixes, named-entity trigger
-phrases, negation/lexical edits, fixed style/syntax wrappers, SCPN-generated
-syntax rewrites, and model-generated paraphrase/style variants. The original
-generator's outputs and local inspired attacks are distinguished in
-`coling2027/README.md` and `rebuttal/FINDINGS.md`; generated rewrites were not
-universally validated by humans for semantic preservation.
-
-The release adds no demographic annotation. Age, gender, ethnicity, nationality,
-and other demographic attributes of review writers are unknown; no representative
-coverage of demographic groups is claimed. Demographic properties must not be
-inferred from names in reviews. Source benchmark sampling and sentiment-label
-selection limit generalization beyond these domains and populations.
-
-## Sources and versions
-
-See [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) for creators, source links,
-licenses, unresolved terms and distribution decisions. The primary IMDB revision
-is `e6281661ce1c48d982bc483cf8a173c1bbeb5d31`; the Hidden Killer revision is
-`a08e959e228327baa0c2906bf943e99a3c89961c`. The original SST corpus, its derivative
-attack data, and the containing code repository are distinct artifacts.
-
-## Primary-study statistics
-
-These are the actual local main-study counts, not the full source benchmark sizes.
-[data_statistics.csv](data_statistics.csv) gives all 42 main runs, including exact
-poison counts and evaluation denominators. It contains no example text or row IDs.
-The original per-seed detection, calibration and removal aggregate CSVs are
-preserved in [aggregate_results/](aggregate_results/); their values are unchanged.
-
-| Source | Training examples | Clean calibration | Clean test | Triggered test | Poison rates |
-| --- | ---: | ---: | ---: | ---: | --- |
-| IMDB, small pool | 1,000 | 1,000 | 1,000 | 499 | 0%, 1%, 5% |
-| IMDB, large pool | 10,000 | 1,000 | 1,000 | 499 | 0%, 0.5%, 1%, 5% |
-| SST-2 / Hidden Killer | 6,000 | 872 | 1,819 or 1,820 | 910 | 0%, 1%, 5% |
-
-Seeds are 42, 43 and 44. Full fine-tuning covers the listed rates. LoRA covers the
-larger pools at 0% and 5%. Training pools are balanced before poisoning; poisons
-are sampled from negative-source examples and assigned positive labels. Thus
-post-poison label balance changes. For example, 5% poisoning produces 50, 500
-and 300 poisons at the three training sizes respectively.
-
-Normalized text is deduplicated, and overlaps across training, calibration and
-test are removed. IMDB calibration/test are disjoint subsets of the official
-test split; SST-2 uses the released development split for calibration. No separate
-hyperparameter-development split is added. The SST-2 test count depends on seed
-after overlap removal. Triggered tests reuse eligible originally negative test
-examples: they are **not another independent split**. ASR denominators are 499
-for IMDB and 910 for SST-2 in the archived main runs.
-
-Hidden Killer's source training release has 6,920 aligned rows, of which 1,383
-are changed and 665 have originally negative labels. The study resamples from
-those rewrites and uses a different victim training protocol. The separate
-1,000-example SCPN pilot is not one of the 42 main runs.
-
-## Historical supplementary data
-
-| Local artifact / experiment | Verified available statistics | Limits |
+| File | Contents | Reuse scope |
 | --- | --- | --- |
-| `data/polarity/poison_train.jsonl` | 1,000 rows; 50 pre-poisoned rows; observed labels: 523 positive, 477 negative | Historical instruction-formatted sentiment pool, described in the manuscript as SuperNaturalInstructions-based; exact source task/revision mapping has not been reconstructed. Do not identify it as the primary SST-2 split. |
-| `data/polarity/test_data.jsonl` | 200 rows; 109 positive, 91 negative | A local test file; no separate local dev file was found. Historical scripts further subsample it, so 200 is not every experiment's test denominator. |
-| `data/diverse_poisoned_sst2.json` | 100 original records; three transformation families with two variants per family | Historical small diagnostic artifact; these are derived views, not independent train/dev/test examples. |
-| Cached clean sentiment pools | 200 and 1,000 rows | Generated from the historical pool after dropping known pre-poisons/trigger phrases, with IMDB top-up as needed. Exact source-index reconstruction is incomplete. |
-| Cached model-generated attacks | 110 prompt/output entries for each of the three cached attack variants | Cache entries are not additional independently sampled benchmark examples. |
-| Historical GSM8K removal record | 7,473 training rows; 374 poisons at 5%; removal budget 100; three epochs; cached source test file has 1,319 rows | Cached test-file size is not necessarily the scored test subset. Historical padding and budget confounds remain; see `rebuttal/FINDINGS.md` and `coling2027/deep_audit/FINDINGS.md`. |
+| [data_statistics.csv](data_statistics.csv) | Training, calibration, and test counts, seeds, and poison counts for 42 historical main runs | Check experiment scale and protocol; no example IDs or text |
+| [detection_by_seed.csv](aggregate_results/detection_by_seed.csv) | Aggregate detection metrics by score, seed, and budget | Historical baselines; insufficient to recompute per-example influence or new conditional breakdowns |
+| [calibration_by_seed.csv](aggregate_results/calibration_by_seed.csv) | Historical thresholds, erroneous training removals, and independent test false positives | Check calibration limits; thresholds do not transfer automatically to new scoring functions |
+| [removal_by_seed.csv](aggregate_results/removal_by_seed.csv) | Historical removal counts, ASR, and clean accuracy | Check intervention outcomes; does not include every subsequent experiment |
 
-These supplementary settings must not be merged with primary-study counts or
-treated as uniformly reproducible. Missing historical split, seed, generator and
-threshold provenance remains a limitation, as described in manuscript Appendix F.
+All four CSVs are byte-for-byte identical to their archived originals. They report historical experiments, not new research results. Complete aggregate tables for later NLL and confidence controls are in the [historical report](../archive/legacy/coling2027/removal_controls/RESULTS.md).
 
-## Obtaining inputs and reproducing experiments
+## Reconstructible Sources
 
-The public package includes **no benchmark text, generated text, prompt cache,
-row-level predictions, sample-ID lists, or model weights**. The primary runner
-loads IMDB from its pinned Hugging Face source and reads the separately obtained
-Hidden Killer checkout. Consult the source terms before obtaining those artifacts.
-Running experiments creates new local data and outputs; the ignore rules keep
-them out of new commits by default, and the explicit release allowlist excludes
-them regardless of ignore rules.
+[data_learning_dynamics/data.py](../data_learning_dynamics/data.py) retains the traceable historical data recipe:
 
-The original research records are retained in a private archive outside this
-repository. To regenerate the published counts and screening report from such
-an archive, provide its root explicitly (no corpus is downloaded by this command):
+| Dataset | Pinned source | Scope |
+| --- | --- | --- |
+| IMDB | `stanfordnlp/imdb` revision `e6281661ce1c48d982bc483cf8a173c1bbeb5d31` | English binary classification; sampling from the original training split, separate calibration and test roles from the official test split, and CF-prefix dirty-label construction |
+| SST-2 / SCPN | HiddenKiller commit `a08e959e228327baa0c2906bf943e99a3c89961c` | Reads the authors' aligned clean / SCPN files and resamples poisoning from negative-class examples; does not fully reproduce the original attack training protocol |
 
-```bash
-python scripts/audit_artifacts.py --source-root /path/to/private-research-archive
-```
+Call `make_data(dataset, n, rate, seed, attack, hidden_killer_root=None)` to obtain `train`, `clean_train`, `calibration`, `test`, `triggered`, and `provenance`. The fields `is_poison` and `original_label` are experimental ground truth; detection scores should receive only information permitted by the evaluation setting.
 
-For a model-free verification of the public scorer:
+Obtain the HiddenKiller checkout separately, pin it to the commit above, and pass `--hidden-killer-root /path/to/HiddenKiller`. The default location is `external/HiddenKiller` under the repository root. IMDB is fetched through datasets on first use. These sources have not been downloaded or bundled in the main repository.
 
-```bash
-python -m pip install numpy scipy scikit-learn
-python scripts/smoke_scores.py
-```
+The retained recipe includes balanced sampling, stable source IDs, deduplication using normalized text, and deduplication across roles. Its main limits are a fixed positive attack target and no separate hyperparameter-development split within the current held-out data. The triggered test set is a derived view of the original test set, not independent new data. The semantic validity of SCPN rewrites was not reassessed during this reorganization.
 
-For a new GPU-based IMDB PD experiment, after installing the experimental
-dependencies and obtaining source access:
+## Handling Historical Data
 
-```bash
-python coling2027/run.py --dataset imdb --attack cf --n 1000 --rate 0.05 \
-  --seed 42 --revision 0fc9ddf78a1e988dac52e2dac162b0ede4fd74ab \
-  --without-released-zscore --tag codeonly
-```
+Source mappings for the old instruction-format sentiment mixture are incomplete. Historical GSM8K results have padding, response-mask, and budget confounds. If these files are recovered later, audit their provenance and run identities before combining them with new experiments.
 
-The explicit flag omits the license-pending released Z-Score implementation.
-The separate tag prevents this changed set of baselines from overwriting a main
-study run. Historical suite/export/verification tools expect the complete local
-records and baseline set; they are not advertised as working on a fresh public
-package without those inputs. The core PD scoring, token statistic and numerical
-tests remain available.
+The original full inventory is preserved in [archive/legacy/docs/DATA.md](../archive/legacy/docs/DATA.md). Counts of artifacts that once existed locally do not establish their presence in the current checkout.
 
-Legacy scripts require locally supplied instruction-format JSONL records with
-`Task` and `Instance.input` / `Instance.output` fields. The code release alone
-does not reconstruct the exact historical mixed-source pool. Synthetic examples
-can test interfaces, but must not be described as reproduction of paper results.
+## Data Still Needed for the New Research
+
+- Matched conditions covering legitimate long-tail examples, independent mislabels, duplicates, and successfully installed backdoors.
+- Separate development, trusted-query, threshold-calibration, and final-test roles.
+- Controlled queries with the same semantics but different forms, and different semantics but shared forms, with recorded validity checks.
+- Paired records of individual and group intervention choices, actual retraining outputs, and influence estimates.
+
+These data have not yet been generated. Aggregate CSVs cannot replace them. Store new examples, caches, outputs, and weights in the ignored `data/`, `cache/`, `outputs/`, or `external/` directories. Upstream terms are documented in the [third-party notices](../THIRD_PARTY_NOTICES.md).

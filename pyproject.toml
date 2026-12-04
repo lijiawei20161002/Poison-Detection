@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "data-learning-dynamics"
+version = "1.1.0"
+description = "How training examples shape memorization, generalization, and behavioral dependencies"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+dependencies = ["numpy>=1.20", "scipy>=1.7", "scikit-learn>=1.0"]
+
+[project.optional-dependencies]
+models = [
+  "torch>=2.0", "transformers>=4.30,<5", "datasets>=2.14", "peft>=0.15",
+  "accelerate>=0.20", "sentencepiece>=0.1.99", "huggingface-hub>=0.30"
+]
+influence = ["torch>=2.0", "transformers>=4.30,<5", "kronfluence>=0.1.0"]
+test = ["torch>=2.0", "transformers>=4.30,<5"]
+
+[tool.setuptools.packages.find]
+include = ["data_learning_dynamics*", "experiments*"]
+exclude = ["archive*", "tests*"]
+
+[tool.setuptools.package-data]
+"data_learning_dynamics.influence" = ["README.md"]
+"experiments.sentiment" = ["README.md"]
