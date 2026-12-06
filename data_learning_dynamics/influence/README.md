@@ -2,6 +2,8 @@
 
 `analyzer.py` was extracted from the original package. It retains Kronfluence curvature-factor computation, pairwise scores, and save/load interfaces. This component still needs validation and is not a validated new detector. The main package does not import it automatically.
 
+The [new experiment protocol](../../docs/EXPERIMENT_PROTOCOL.md) treats this wrapper as a historical reference pending repair. The new `mechanisms` core does not import it. Modern hybrid-model compatibility and a validated EK-FAC task/adapter remain outstanding.
+
 ```bash
 python -m pip install -e '.[models,influence]'
 ```

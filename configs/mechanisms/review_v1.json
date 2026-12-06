@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "status": "review_only",
+  "source_review_date": "2026-12-06",
+  "questions": [
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q4"
+  ],
+  "models": [
+    {
+      "id": "allenai/olmicro-275m-base",
+      "role": "primary_mechanism_candidate",
+      "revision": null,
+      "validation": "pending",
+      "source": "https://huggingface.co/collections/allenai/olmicro"
+    },
+    {
+      "id": "Qwen/Qwen3.5-0.8B-Base",
+      "role": "independent_family_replication",
+      "revision": null,
+      "validation": "pending",
+      "source": "https://huggingface.co/Qwen/Qwen3.5-0.8B-Base"
+    }
+  ],
+  "methods": [
+    {
+      "id": "paired_retraining",
+      "status": "core_implemented",
+      "role": "observed_intervention"
+    },
+    {
+      "id": "gradient_dot",
+      "status": "core_implemented",
+      "role": "first_order_control"
+    },
+    {
+      "id": "diagonal_fisher",
+      "status": "core_implemented",
+      "role": "curvature_ablation"
+    },
+    {
+      "id": "random_and_matched_random",
+      "status": "integration_pending",
+      "role": "selection_controls"
+    },
+    {
+      "id": "ekfac",
+      "status": "integration_pending",
+      "role": "curvature_baseline"
+    }
+  ],
+  "design": {
+    "primary_normalization": "fixed_mass",
+    "secondary_normalization": "retained_mean",
+    "score_convention": "d_query_loss_d_example_weight",
+    "pilot_seeds": [
+      11,
+      12
+    ],
+    "confirmatory_seeds": [
+      101,
+      102,
+      103,
+      104,
+      105
+    ],
+    "local_epsilons": [
+      0.001,
+      0.01,
+      0.1
+    ],
+    "deletion_fractions": [
+      0.001,
+      0.01,
+      0.05
+    ],
+    "training_fractions": [
+      0.0,
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "pilot_train_size": 512,
+    "pilot_query_size": 64,
+    "primary_metric": "per_query_nll_difference_by_probe_type",
+    "primary_metric_value": null,
+    "power_analysis": "pending_disjoint_pilot",
+    "formal_job_matrix": "pending_review",
+    "first_experiment": "Q1",
+    "q4_metric": "per_query_spearman_over_random_interventions"
+  },
+  "review_rounds": [
+    {
+      "name": "estimands_data_controls_and_model_choices",
+      "status": "pending"
+    },
+    {
+      "name": "implementation_and_baseline_equivalence",
+      "status": "pending"
+    },
+    {
+      "name": "frozen_protocol_and_machine_pilot",
+      "status": "pending"
+    }
+  ]
+}
